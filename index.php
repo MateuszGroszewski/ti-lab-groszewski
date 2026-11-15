@@ -8,6 +8,13 @@ $cennik = [
   ['nazwa' => 'Wymiana dętki', 'cena' => 30],
   ['nazwa' => 'Centrowanie koła', 'cena' => 50],
 ];
+
+$imie = $_GET['imie'] ?? 'Gościu';
+
+// dane do wykresu: najwyższa cena wyznacza pełną długość słupka
+$maxCena = max(array_column($cennik, 'cena'));
+$wysWiersza = 36;
+$wysWykresu = count($cennik) * $wysWiersza;
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -42,6 +49,8 @@ $cennik = [
   </header>
 
   <main>
+    <p class="powitanie">Cześć, <?= htmlspecialchars($imie) ?>!</p>
+
     <section id="uslugi">
       <h2>Usługi</h2>
       <p>Serwis, przeglądy i naprawy rowerów. Opis usług wkrótce.</p>
@@ -81,6 +90,18 @@ $cennik = [
 <?php endforeach; ?>
         </tbody>
       </table>
+
+      <svg class="wykres" viewBox="0 0 420 <?= $wysWykresu ?>"
+           role="img" aria-labelledby="wykres-tytul">
+        <title id="wykres-tytul">Wykres cen usług</title>
+<?php foreach ($cennik as $i => $usluga):
+        $y = $i * $wysWiersza;
+        $dlugosc = round($usluga['cena'] / $maxCena * 200); ?>
+        <text x="0" y="<?= $y + 23 ?>"><?= htmlspecialchars($usluga['nazwa']) ?></text>
+        <rect x="140" y="<?= $y + 6 ?>" width="<?= $dlugosc ?>" height="24" rx="4"/>
+        <text x="<?= 148 + $dlugosc ?>" y="<?= $y + 23 ?>"><?= $usluga['cena'] ?> zł</text>
+<?php endforeach; ?>
+      </svg>
     </section>
   </main>
 
