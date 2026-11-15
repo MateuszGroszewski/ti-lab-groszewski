@@ -20,7 +20,19 @@ $cennik = [
 </head>
 <body>
   <header class="site-header">
-    <p class="logo">Szprycha</p>
+    <a class="logo" href="#">
+      <svg viewBox="0 0 120 64" width="72" height="38"
+           role="img" aria-labelledby="logo-tytul">
+        <title id="logo-tytul">Szprycha</title>
+        <circle cx="28" cy="42" r="18" fill="none" stroke="#fff" stroke-width="4"/>
+        <circle cx="92" cy="42" r="18" fill="none" stroke="#fff" stroke-width="4"/>
+        <!-- rama: widelec, rura dolna, podsiodłowa, tylny trójkąt, górna i kierownica -->
+        <polyline points="92,42 84,20 58,42 50,18 28,42 58,42 50,18 84,20 80,12"
+                  fill="none" stroke="#f28c3a" stroke-width="4"
+                  stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <span>Szprycha</span>
+    </a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu">☰ Menu</button>
     <nav class="menu" id="menu">
       <a href="#uslugi">Usługi</a>

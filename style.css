@@ -28,10 +28,17 @@ h2 { margin-top: 0; }
 }
  
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font-size: 1.5rem;
   font-weight: bold;
+  color: #fff;
+  text-decoration: none;
 }
+.logo svg { display: block; }
+.logo:hover span { color: #f28c3a; }
  
 .menu { display: flex; gap: 1rem; }
 .menu a { text-decoration: none; color: #fff; }
