@@ -1,6 +1,13 @@
 <?php
 $firma = "Szprycha";
 $rok = date("Y");
+
+$cennik = [
+  ['nazwa' => 'Przegląd', 'cena' => 120],
+  ['nazwa' => 'Serwis pełny', 'cena' => 250],
+  ['nazwa' => 'Wymiana dętki', 'cena' => 30],
+  ['nazwa' => 'Centrowanie koła', 'cena' => 50],
+];
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -54,10 +61,12 @@ $rok = date("Y");
           <tr><th>Usługa</th><th class="num">Cena</th></tr>
         </thead>
         <tbody>
-          <tr><td>Przegląd</td><td class="num">120 zł</td></tr>
-          <tr><td>Serwis pełny</td><td class="num">250 zł</td></tr>
-          <tr><td>Wymiana dętki</td><td class="num">30 zł</td></tr>
-          <tr><td>Centrowanie koła</td><td class="num">50 zł</td></tr>
+<?php foreach ($cennik as $usluga): ?>
+          <tr>
+            <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
+            <td class="num"><?= $usluga['cena'] ?> zł</td>
+          </tr>
+<?php endforeach; ?>
         </tbody>
       </table>
     </section>
