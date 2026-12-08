@@ -73,11 +73,13 @@ $wysWykresu = count($cennik) * $wysWiersza;
         </article>
       </div>
 
+      <p id="status" role="status"></p>
+
       <table class="price-table">
         <thead>
           <tr><th>Usługa</th><th class="num">Cena</th></tr>
         </thead>
-        <tbody>
+        <tbody id="cennik-tabela">
 <?php foreach ($cennik as $usluga): ?>
           <tr>
             <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
