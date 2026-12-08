@@ -10,7 +10,17 @@ function odpowiedz(int $kod, array $dane): void {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $uslugi = $pdo->query('SELECT id, nazwa, cena, popularnosc FROM uslugi ORDER BY cena')->fetchAll();
+    $max = trim($_GET['max'] ?? '');
+    if ($max === '') {
+        $uslugi = $pdo->query('SELECT id, nazwa, cena, popularnosc FROM uslugi ORDER BY cena')->fetchAll();
+    } else {
+        if (!ctype_digit($max)) {
+            odpowiedz(400, ['blad' => 'Parametr max musi być liczbą całkowitą.']);
+        }
+        $z = $pdo->prepare('SELECT id, nazwa, cena, popularnosc FROM uslugi WHERE cena <= :max ORDER BY cena');
+        $z->execute(['max' => (int) $max]);            // prepare(), nigdy sklejanie SQL
+        $uslugi = $z->fetchAll();
+    }
     odpowiedz(200, $uslugi);
 }
 

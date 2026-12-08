@@ -3,14 +3,15 @@ $firma = "Szprycha";
 $rok = date("Y");
 
 require 'baza.php';
-$cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll();
+$cennik = $pdo->query('SELECT nazwa, cena, popularnosc FROM uslugi ORDER BY cena')->fetchAll();
 
 $imie = $_GET['imie'] ?? 'Gościu';
 
-// dane do wykresu: najwyższa cena wyznacza pełną długość słupka
-$maxCena = max(array_column($cennik, 'cena') ?: [1]);
-$wysWiersza = 36;
-$wysWykresu = count($cennik) * $wysWiersza;
+// dane do wykresu: największa popularność wyznacza pełną długość słupka
+// (te same wymiary co rysujWykres() w app.js, który podmienia ten wykres)
+$najwieksza = max([1, ...array_column($cennik, 'popularnosc')]);
+$wysWiersza = 40;
+$wysWykresu = max(1, count($cennik) * $wysWiersza);
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -73,6 +74,10 @@ $wysWykresu = count($cennik) * $wysWiersza;
         </article>
       </div>
 
+      <label class="filtr" for="max">Pokaż usługi do ceny (zł):
+        <input id="max" type="number" min="0" inputmode="numeric" placeholder="np. 100">
+      </label>
+
       <p id="status" role="status"></p>
 
       <table class="price-table">
@@ -89,15 +94,15 @@ $wysWykresu = count($cennik) * $wysWiersza;
         </tbody>
       </table>
 
-      <svg class="wykres" viewBox="0 0 420 <?= $wysWykresu ?>"
+      <svg class="wykres" id="wykres" viewBox="0 0 520 <?= $wysWykresu ?>"
            role="img" aria-labelledby="wykres-tytul">
-        <title id="wykres-tytul">Wykres cen usług</title>
+        <title id="wykres-tytul">Wykres popularności usług</title>
 <?php foreach ($cennik as $i => $usluga):
         $y = $i * $wysWiersza;
-        $dlugosc = round($usluga['cena'] / $maxCena * 200); ?>
-        <text x="0" y="<?= $y + 23 ?>"><?= htmlspecialchars($usluga['nazwa']) ?></text>
-        <rect x="140" y="<?= $y + 6 ?>" width="<?= $dlugosc ?>" height="24" rx="4"/>
-        <text x="<?= 148 + $dlugosc ?>" y="<?= $y + 23 ?>"><?= $usluga['cena'] ?> zł</text>
+        $dlugosc = round($usluga['popularnosc'] / $najwieksza * 260); ?>
+        <text x="0" y="<?= $y + 19 ?>"><?= htmlspecialchars($usluga['nazwa']) ?></text>
+        <rect x="180" y="<?= $y ?>" width="<?= $dlugosc ?>" height="28" rx="4"/>
+        <text x="<?= 188 + $dlugosc ?>" y="<?= $y + 19 ?>"><?= (int) $usluga['popularnosc'] ?></text>
 <?php endforeach; ?>
       </svg>
     </section>
