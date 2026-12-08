@@ -17,10 +17,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {     // 2. obsługa formularzy
         }
         $blad = 'Podaj nazwę (do 100 znaków) i cenę większą od zera.';
     }
+
+    if ($akcja === 'usun') {
+        $z = $pdo->prepare('DELETE FROM uslugi WHERE id = :id');
+        $z->execute(['id' => (int) ($_POST['id'] ?? 0)]);
+        header('Location: admin.php?ok=usunieto');
+        exit;
+    }
 }
 
 // 3. lista usług do tabeli
 $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetchAll();
+
+$komunikaty = ['dodano' => 'Usługa dodana.', 'usunieto' => 'Usługa usunięta.'];
+$ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -28,43 +38,72 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel – Szprycha</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
 </head>
-<body>
-  <main>
-    <h1>Witaj, <?= htmlspecialchars($_SESSION['uzytkownik']) ?></h1>
-    <p><a href="index.php">Zobacz stronę</a> · <a href="wyloguj.php">Wyloguj</a></p>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="admin.php">Szprycha · panel</a>
+      <div class="d-flex align-items-center gap-2">
+        <span class="navbar-text">Witaj, <?= htmlspecialchars($_SESSION['uzytkownik']) ?></span>
+        <a class="btn btn-sm btn-outline-light" href="index.php">Strona</a>
+        <a class="btn btn-sm btn-light" href="wyloguj.php">Wyloguj</a>
+      </div>
+    </div>
+  </nav>
 
-<?php if (($_GET['ok'] ?? '') === 'dodano'): ?>
-    <p>Usługa dodana.</p>
+  <main class="container">
+<?php if ($ok): ?>
+    <div class="alert alert-success"><?= $ok ?></div>
 <?php endif; ?>
 <?php if ($blad): ?>
-    <p><?= htmlspecialchars($blad) ?></p>
+    <div class="alert alert-danger"><?= htmlspecialchars($blad) ?></div>
 <?php endif; ?>
 
-    <h2>Usługi</h2>
-    <table>
-      <thead>
-        <tr><th>Usługa</th><th>Cena</th></tr>
-      </thead>
-      <tbody>
+    <div class="row">
+      <div class="col-lg-8">
+        <h2 class="h4">Usługi</h2>
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr><th>Usługa</th><th class="text-end">Cena</th><th></th></tr>
+          </thead>
+          <tbody>
 <?php foreach ($uslugi as $usluga): ?>
-        <tr>
-          <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
-          <td><?= (int) $usluga['cena'] ?> zł</td>
-        </tr>
+            <tr>
+              <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
+              <td class="text-end"><?= (int) $usluga['cena'] ?> zł</td>
+              <td class="text-end">
+                <form method="post" class="d-inline">
+                  <input type="hidden" name="akcja" value="usun">
+                  <input type="hidden" name="id" value="<?= (int) $usluga['id'] ?>">
+                  <button class="btn btn-sm btn-outline-danger">Usuń</button>
+                </form>
+              </td>
+            </tr>
 <?php endforeach; ?>
-      </tbody>
-    </table>
+          </tbody>
+        </table>
+      </div>
 
-    <h2>Dodaj usługę</h2>
-    <form method="post">
-      <input type="hidden" name="akcja" value="dodaj">
-      <label for="nazwa">Nazwa</label>
-      <input id="nazwa" name="nazwa" required maxlength="100">
-      <label for="cena">Cena (zł)</label>
-      <input id="cena" name="cena" type="number" min="1" required>
-      <button>Dodaj</button>
-    </form>
+      <div class="col-lg-4">
+        <h2 class="h4">Dodaj usługę</h2>
+        <form method="post">
+          <input type="hidden" name="akcja" value="dodaj">
+          <div class="mb-3">
+            <label for="nazwa" class="form-label">Nazwa</label>
+            <input id="nazwa" name="nazwa" class="form-control" required maxlength="100">
+          </div>
+          <div class="mb-3">
+            <label for="cena" class="form-label">Cena (zł)</label>
+            <input id="cena" name="cena" type="number" min="1" class="form-control" required>
+          </div>
+          <button class="btn btn-primary">Dodaj</button>
+        </form>
+      </div>
+    </div>
   </main>
 </body>
 </html>
