@@ -2,17 +2,13 @@
 $firma = "Szprycha";
 $rok = date("Y");
 
-$cennik = [
-  ['nazwa' => 'Przegląd', 'cena' => 120],
-  ['nazwa' => 'Serwis pełny', 'cena' => 250],
-  ['nazwa' => 'Wymiana dętki', 'cena' => 30],
-  ['nazwa' => 'Centrowanie koła', 'cena' => 50],
-];
+require 'baza.php';
+$cennik = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll();
 
 $imie = $_GET['imie'] ?? 'Gościu';
 
 // dane do wykresu: najwyższa cena wyznacza pełną długość słupka
-$maxCena = max(array_column($cennik, 'cena'));
+$maxCena = max(array_column($cennik, 'cena') ?: [1]);
 $wysWiersza = 36;
 $wysWykresu = count($cennik) * $wysWiersza;
 ?>
