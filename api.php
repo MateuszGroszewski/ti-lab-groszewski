@@ -24,5 +24,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     odpowiedz(200, $uslugi);
 }
 
-header('Allow: GET');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    session_start();
+    if (empty($_SESSION['uzytkownik'])) {
+        odpowiedz(401, ['blad' => 'Zaloguj się, aby dodawać usługi.']);
+    }
+    if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+        odpowiedz(415, ['blad' => 'Wysyłaj dane jako application/json.']);
+    }
+    $dane = json_decode(file_get_contents('php://input'), true);   // JSON nie trafia do $_POST
+    if (!is_array($dane)) {
+        odpowiedz(400, ['blad' => 'Niepoprawny JSON.']);
+    }
+
+    // walidacja: serwer sprawdza zawsze, JS można ominąć
+    $nazwa = trim((string) ($dane['nazwa'] ?? ''));
+    $cena = filter_var($dane['cena'] ?? null, FILTER_VALIDATE_INT);
+    if ($nazwa === '' || mb_strlen($nazwa) > 100 || $cena === false || $cena <= 0) {
+        odpowiedz(400, ['blad' => 'Podaj nazwę (do 100 znaków) i cenę większą od zera.']);
+    }
+
+    $z = $pdo->prepare('INSERT INTO uslugi (nazwa, cena) VALUES (:nazwa, :cena)');
+    $z->execute(['nazwa' => $nazwa, 'cena' => $cena]);
+    $z = $pdo->prepare('SELECT id, nazwa, cena, popularnosc FROM uslugi WHERE id = :id');
+    $z->execute(['id' => (int) $pdo->lastInsertId()]);
+    odpowiedz(201, $z->fetch());
+}
+
+header('Allow: GET, POST');
 odpowiedz(405, ['blad' => 'Metoda niedozwolona.']);

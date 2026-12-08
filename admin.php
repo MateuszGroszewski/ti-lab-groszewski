@@ -42,6 +42,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
+  <script src="admin.js" defer></script>
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-dark bg-dark mb-4">
@@ -56,6 +57,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
   </nav>
 
   <main class="container">
+    <div id="komunikat" role="status"></div>
 <?php if ($ok): ?>
     <div class="alert alert-success"><?= $ok ?></div>
 <?php endif; ?>
@@ -70,7 +72,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
           <thead>
             <tr><th>Usługa</th><th class="text-end">Cena</th><th></th></tr>
           </thead>
-          <tbody>
+          <tbody id="lista-uslug">
 <?php foreach ($uslugi as $usluga): ?>
             <tr>
               <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
@@ -90,7 +92,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
 
       <div class="col-lg-4">
         <h2 class="h4">Dodaj usługę</h2>
-        <form method="post">
+        <form method="post" id="form-dodaj">
           <input type="hidden" name="akcja" value="dodaj">
           <div class="mb-3">
             <label for="nazwa" class="form-label">Nazwa</label>
